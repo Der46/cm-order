@@ -243,6 +243,71 @@
   .btn-ghost:hover { border-color: #fff; }
   .demo-note { margin-top: 12px; font-size: .78rem; color: #A9BEE0; }
 
+  /* ---------- Guided walkthrough (demo) ---------- */
+  .demo { position: relative; }
+  .scene-badge {
+    display: none; align-items: center; gap: 6px;
+    font-size: .82rem; font-weight: 900;
+    padding: 2px 12px; border-radius: 999px;
+  }
+  .scene-badge.good { display: inline-flex; background: var(--mint-wash); color: var(--mint-ink); }
+  .scene-badge.bad { display: inline-flex; background: var(--cherry-wash); color: var(--cherry); }
+  .hand {
+    position: absolute; left: 0; top: 0; z-index: 6;
+    width: 46px; height: 46px; margin: -6px 0 0 -14px;
+    pointer-events: none; opacity: 0;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,.35));
+    transition: opacity .2s ease;
+  }
+  .hand.on { opacity: 1; }
+  .hand svg { width: 100%; height: 100%; }
+  .tap-ring {
+    position: absolute; z-index: 5; width: 44px; height: 44px; margin: -22px 0 0 -22px;
+    border-radius: 50%; border: 3px solid var(--truck); pointer-events: none;
+  }
+  .fly { position: fixed; z-index: 50; pointer-events: none; display: grid; place-items: center; }
+  .fly svg { width: 78%; height: 78%; }
+  .cell.keep { background: var(--mint-wash); box-shadow: inset 0 0 0 3px var(--mint); }
+  .ticket .drive-truck {
+    position: absolute; left: 0; bottom: 6px; width: 64px; height: 40px;
+    color: var(--truck); opacity: 0; pointer-events: none;
+  }
+  .btn-ghost.watching { background: rgba(255,255,255,.14); }
+
+  /* ---------- Unlock animation ---------- */
+  .unlock-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 16px; align-items: start; }
+  .unlock-stage { position: relative; padding: 18px; background: #2E4E86; border-radius: var(--radius-l); }
+  .ub { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; background: #DCEBFB; padding: 8px; border-radius: 16px; }
+  .uc {
+    aspect-ratio: 1; border-radius: 11px; position: relative;
+    background: #C6DCF5; box-shadow: inset 0 -3px 0 #A9C6E8;
+    display: grid; place-items: center;
+  }
+  .uc > svg { width: 74%; height: 74%; }
+  .uc .lk { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 11px; }
+  .uc .lk svg { width: 42%; height: 42%; color: #fff; }
+  .uc.hid .lk { background: #5A6E91; box-shadow: inset 0 0 0 3px var(--cherry); }
+  .uc.later .lk { background: #8597B6; }
+  .uc.later .lk svg { color: #E6EEF9; }
+  .uc .lvtag {
+    position: absolute; left: 3px; bottom: 2px;
+    font-family: "Fredoka", sans-serif; font-weight: 700; font-size: .7rem;
+    background: var(--ink); color: #fff; border-radius: 6px; padding: 0 5px; line-height: 1.5;
+  }
+  .uc.glow { box-shadow: inset 0 0 0 3px var(--butter), 0 0 0 4px rgba(255, 201, 60, .45); }
+  .anim-toggle {
+    margin-top: 12px; min-height: 40px; padding: 0 16px; border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 8px;
+    background: transparent; color: #fff; border: 2px solid rgba(255,255,255,.55);
+    font-weight: 700; font-size: .9rem; cursor: pointer;
+  }
+  .anim-toggle:hover { border-color: #fff; }
+  .anim-toggle svg { width: 16px; height: 16px; }
+  .steps li { transition: background-color .25s ease; border-radius: 14px; }
+  .steps li.active { background: var(--truck-wash); margin-inline: -12px; padding-inline: 12px; }
+  .steps li.active .n { background: var(--truck); color: var(--ink); }
+  .steps li.active:not(:last-child)::after { left: 31px; }
+
   /* ---------- Section nav ---------- */
   .secnav {
     position: sticky; top: 0; z-index: 5;
@@ -431,6 +496,8 @@
     .lines { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .events { grid-template-columns: 1fr; }
     .board-tips { grid-template-columns: 1fr; }
+    .unlock-grid { grid-template-columns: 1fr; }
+    .unlock-stage { order: -1; }
     .tip-big { grid-row: auto; }
   }
   @media (max-width: 720px) {
@@ -533,6 +600,31 @@
     <symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="m3 7 9-4 9 4v10l-9 4-9-4z"/><path d="m3 7 9 4 9-4M12 11v10"/></symbol>
     <symbol id="i-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></symbol>
     <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 48 48">
+      <path d="M17 6.5a3.5 3.5 0 0 1 7 0V21l2-.4V17a3.3 3.3 0 0 1 6.5 0v4l1.6-.2a3.2 3.2 0 0 1 6.3.5v3l.5-.1a3 3 0 0 1 3.6 3V33c0 7-5 12-12 12h-4.8c-3.6 0-6.8-1.8-8.7-4.8L7.6 30.7a3.4 3.4 0 0 1 5.4-4.1L17 30z" fill="#fff" stroke="#1C2848" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M24 21v8M32.5 21v8M40.4 24v6" stroke="#1C2848" stroke-width="2.2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="m1" viewBox="0 0 48 48">
+      <rect x="6" y="13" width="36" height="29" rx="6" fill="#7FB2EC" stroke="#1C2848" stroke-width="2.5"/>
+      <rect x="11" y="7" width="26" height="9" rx="3" fill="#fff" stroke="#1C2848" stroke-width="2.5"/>
+      <path d="M19 33V25l3-4h4l3 4v8z" fill="#fff" stroke="#1C2848" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M19 28h10" stroke="#4C8BE0" stroke-width="2.4"/>
+    </symbol>
+    <symbol id="m2" viewBox="0 0 48 48">
+      <rect x="6" y="13" width="36" height="29" rx="6" fill="#FF8B1A" stroke="#1C2848" stroke-width="2.5"/>
+      <rect x="11" y="7" width="26" height="9" rx="3" fill="#FFC93C" stroke="#1C2848" stroke-width="2.5"/>
+      <path d="M19 33V25l3-4h4l3 4v8z" fill="#fff" stroke="#1C2848" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M19 28h10" stroke="#4C8BE0" stroke-width="2.4"/>
+      <path d="m38 4 1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#FFC93C" stroke="#1C2848" stroke-width="1.4" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-oven" viewBox="0 0 48 48">
+      <rect x="6" y="10" width="36" height="32" rx="6" fill="#F2B061" stroke="#1C2848" stroke-width="2.5"/>
+      <rect x="11" y="20" width="26" height="16" rx="3" fill="#FFE7C7" stroke="#1C2848" stroke-width="2.2"/>
+      <path d="M15 31c0-3 4-5 9-5s9 2 9 5" fill="#C9792B"/>
+      <circle cx="14" cy="15" r="1.8" fill="#1C2848"/><circle cx="20" cy="15" r="1.8" fill="#1C2848"/>
+    </symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></symbol>
+    <symbol id="i-pausef" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4" height="15" rx="1" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1" fill="currentColor"/></symbol>
   </defs>
 </svg>
 
@@ -566,14 +658,15 @@
       </ol>
     </div>
 
-    <div class="demo" aria-labelledby="demoTitle">
-      <div class="demo-head"><h2 id="demoTitle" data-i18n="demoTitle"></h2></div>
+    <div class="demo" id="demo" aria-labelledby="demoTitle">
+      <div class="demo-head"><h2 id="demoTitle" data-i18n="demoTitle"></h2><span class="scene-badge" id="sceneBadge"></span></div>
       <p class="demo-hint" data-i18n="demoHint"></p>
 
       <div class="ticket" id="ticket">
         <div class="ticket-title"><svg aria-hidden="true"><use href="#i-list"/></svg><span data-i18n="demoOrder"></span></div>
         <ul class="order-lines" id="orderLines"></ul>
         <span class="stamp" data-i18n="demoStamp" aria-hidden="true"></span>
+        <svg class="drive-truck" id="driveTruck" viewBox="0 0 64 40" aria-hidden="true"><use href="#i-truck"/></svg>
       </div>
 
       <div class="board" id="board" role="group" aria-label=""></div>
@@ -584,8 +677,10 @@
           <svg aria-hidden="true"><use href="#i-truck"/></svg><span data-i18n="demoDeliver"></span>
         </button>
         <button class="btn btn-ghost" id="resetBtn" type="button" data-i18n="demoReset"></button>
+        <button class="btn btn-ghost" id="watchBtn" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg><span></span></button>
       </div>
       <p class="demo-note" data-i18n="demoNote"></p>
+      <span class="hand" id="demoHand" aria-hidden="true"><svg><use href="#i-hand"/></svg></span>
     </div>
   </div>
 </section>
@@ -680,12 +775,19 @@
     <section class="sec" id="unlock">
       <div class="sec-head"><span class="sec-ico" aria-hidden="true"><svg><use href="#i-lock"/></svg></span><h2 data-i18n="unlockTitle"></h2></div>
       <p class="sec-lead" data-i18n="unlockLead"></p>
-      <ol class="panel steps">
-        <li><span class="n" aria-hidden="true"></span><p data-i18n="u1"></p></li>
-        <li><span class="n" aria-hidden="true"></span><p data-i18n="u2"></p></li>
-        <li class="key"><span class="n" aria-hidden="true"></span><p data-i18n="u3"></p></li>
-        <li><span class="n" aria-hidden="true"></span><p data-i18n="u4"></p></li>
-      </ol>
+      <div class="unlock-grid">
+        <ol class="panel steps" id="unlockSteps">
+          <li><span class="n" aria-hidden="true"></span><p data-i18n="u1"></p></li>
+          <li><span class="n" aria-hidden="true"></span><p data-i18n="u2"></p></li>
+          <li class="key"><span class="n" aria-hidden="true"></span><p data-i18n="u3"></p></li>
+          <li><span class="n" aria-hidden="true"></span><p data-i18n="u4"></p></li>
+        </ol>
+        <div class="unlock-stage" id="unlockStage">
+          <div class="ub" id="ub" role="img" data-i18n-aria="unlockAnimLabel"></div>
+          <button class="anim-toggle" id="unlockToggle" type="button"><svg aria-hidden="true"><use href="#i-pausef"/></svg><span></span></button>
+          <span class="hand" id="unlockHand" aria-hidden="true"><svg><use href="#i-hand"/></svg></span>
+        </div>
+      </div>
     </section>
 
     <section class="sec" id="events">
@@ -796,6 +898,9 @@
     document.querySelectorAll("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
     document.getElementById("board").setAttribute("aria-label", t("demoBoard"));
     renderDemo();
+    updateWatchBtn();
+    updateUnlockToggle();
+    setScene(scene);
   }
 
   // ---------- Static decorations ----------
@@ -830,7 +935,7 @@
     lines.innerHTML = ORDER.map(o => {
       const have = delivered ? o.qty : Math.min(count(o.lv), o.qty);
       const met = have >= o.qty;
-      return `<li class="order-line${met ? " met" : ""}">
+      return `<li class="order-line${met ? " met" : ""}" data-lv="${o.lv}">
         <svg class="item-ico" aria-hidden="true"><use href="#lv${o.lv}"/></svg>
         <span><span class="lv">Lv${o.lv}</span><span class="nm">${t("item" + o.lv)}</span></span>
         <span class="count">${have}/${o.qty}</span>
@@ -857,6 +962,7 @@
         if (i === selected) { b.classList.add("sel"); b.setAttribute("aria-pressed", "true"); }
         else b.setAttribute("aria-pressed", "false");
         if (isStuck && lv >= 3) b.classList.add("over");
+        if (i === keepIdx) b.classList.add("keep");
         if (i === popIdx) b.classList.add("pop");
         b.disabled = delivered;
       }
@@ -867,7 +973,8 @@
 
     const st = document.getElementById("demoStatus");
     let text = msg, tone = msgTone;
-    if (delivered) { text = t("demoDone"); tone = "good"; }
+    if (playing) { text = caption ? t(caption.key) : ""; tone = caption ? caption.tone : ""; }
+    else if (delivered) { text = t("demoDone"); tone = "good"; }
     else if (isStuck) { text = t("demoStuck"); tone = "bad"; }
     else if (!text && satisfied()) { text = t("demoReady"); tone = "good"; }
     const icon = tone === "bad" ? "i-x" : tone === "good" ? "i-check" : "i-info";
@@ -879,6 +986,7 @@
   }
 
   function onCell(i) {
+    if (playing) { stopWalkthrough(); return; }
     if (delivered) return;
     const lv = cells[i];
     if (lv === null) return;
@@ -899,17 +1007,383 @@
     if (btn) btn.focus({ preventScroll: true });
   }
 
-  document.getElementById("deliverBtn").addEventListener("click", () => {
-    if (!satisfied()) return;
-    // 交出訂單需要的物品
+  // 交貨：回傳被交出的格子索引
+  function takeOrderItems() {
+    const taken = [];
     ORDER.forEach(o => {
       let left = o.qty;
-      for (let k = 0; k < cells.length && left > 0; k++) if (cells[k] === o.lv) { cells[k] = null; left--; }
+      for (let k = 0; k < cells.length && left > 0; k++) if (cells[k] === o.lv && !taken.includes(k)) { taken.push(k); left--; }
     });
-    delivered = true; selected = -1;
+    return taken;
+  }
+  async function deliver(id) {
+    if (!satisfied()) return;
+    const taken = takeOrderItems();
+    // 物品飛進訂單
+    await Promise.all(taken.map((k, n) => {
+      const lineEl = document.querySelector(`.order-line[data-lv="${cells[k]}"] .item-ico`);
+      return flyClone(boardCell(k), lineEl, `lv${cells[k]}`, n * 70);
+    }));
+    if (id !== undefined && id !== runId) throw CANCEL;
+    taken.forEach(k => { cells[k] = null; });
+    delivered = true; selected = -1; keepIdx = -1;
     renderDemo();
+    driveTruck();
+  }
+
+  document.getElementById("deliverBtn").addEventListener("click", () => {
+    if (playing) { stopWalkthrough(); return; }
+    deliver().catch(() => {});
   });
-  document.getElementById("resetBtn").addEventListener("click", () => { resetDemo(); renderDemo(); });
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    if (playing) stopWalkthrough();
+    resetDemo(); renderDemo();
+  });
+
+  // ---------- Motion helpers ----------
+  // 動畫節奏統一在這裡（時間單位 ms）
+  const MOTION = {
+    fast: 180, normal: 340, slow: 560, travel: 620,
+    ease: "cubic-bezier(.2,.8,.2,1)",
+    spring: "cubic-bezier(.2,1.5,.4,1)",
+    exit: "cubic-bezier(.4,0,1,1)"
+  };
+  const reduceMQ = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+  const dur = (ms) => (reduceMQ.matches ? 1 : ms);
+  const anim = (el, keyframes, ms, easing = MOTION.ease, delay = 0) => {
+    if (!el || !el.animate) return Promise.resolve();
+    const d = reduceMQ.matches ? 0 : delay;
+    const a = el.animate(keyframes, { duration: dur(ms), easing, delay: d, fill: "both" });
+    // 分頁在背景時瀏覽器會暫停動畫，用計時器保底，流程才不會卡住
+    const guard = new Promise(res => setTimeout(() => { try { a.finish(); } catch (e) { /* ignore */ } res(); }, dur(ms) + d + 120));
+    return Promise.race([a.finished.catch(() => {}), guard]);
+  };
+  const CANCEL = Symbol("cancel");
+  const boardCell = (i) => document.getElementById("board").children[i];
+
+  // 複製一個物品圖示，從 fromEl 飛到 toEl
+  function flyClone(fromEl, toEl, symbol, delay = 0, hideSource = true) {
+    if (!fromEl || !toEl) return Promise.resolve();
+    const a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
+    const fly = document.createElement("div");
+    fly.className = "fly";
+    Object.assign(fly.style, { left: a.left + "px", top: a.top + "px", width: a.width + "px", height: a.height + "px" });
+    fly.innerHTML = `<svg aria-hidden="true"><use href="#${symbol}"/></svg>`;
+    document.body.appendChild(fly);
+    const icon = hideSource && fromEl.querySelector("svg");
+    if (icon) icon.style.visibility = "hidden";
+    const dx = b.left + b.width / 2 - (a.left + a.width / 2);
+    const dy = b.top + b.height / 2 - (a.top + a.height / 2);
+    const s = Math.max(.45, Math.min(1, b.width / a.width));
+    return anim(fly, [
+      { transform: "translate(0,0) scale(1)" },
+      { transform: `translate(${dx * .5}px, ${dy * .5 - 26}px) scale(1.08)`, offset: .5 },
+      { transform: `translate(${dx}px, ${dy}px) scale(${s})` }
+    ], MOTION.slow, MOTION.ease, delay).then(() => fly.remove());
+  }
+
+  // 指引手：在容器內移動到目標元素中央並點擊
+  function makeHand(handEl, container) {
+    const h = { x: 0, y: 0, shown: false };
+    h.show = (on) => { handEl.classList.toggle("on", on); h.shown = on; };
+    h.moveTo = async (target) => {
+      const c = container.getBoundingClientRect(), r = target.getBoundingClientRect();
+      const x = r.left - c.left + r.width * .55, y = r.top - c.top + r.height * .55;
+      if (!h.shown) { handEl.style.transform = `translate(${x}px, ${y + 30}px)`; h.x = x; h.y = y + 30; h.show(true); }
+      await anim(handEl, [
+        { transform: `translate(${h.x}px, ${h.y}px)` },
+        { transform: `translate(${x}px, ${y}px)` }
+      ], MOTION.travel);
+      handEl.style.transform = `translate(${x}px, ${y}px)`;
+      h.x = x; h.y = y;
+    };
+    h.tap = async () => {
+      const ring = document.createElement("span");
+      ring.className = "tap-ring";
+      ring.style.left = h.x + "px"; ring.style.top = h.y + "px";
+      container.appendChild(ring);
+      anim(ring, [{ transform: "scale(.3)", opacity: 1 }, { transform: "scale(1.5)", opacity: 0 }], MOTION.slow).then(() => ring.remove());
+      await anim(handEl, [
+        { transform: `translate(${h.x}px, ${h.y}px) scale(1)` },
+        { transform: `translate(${h.x}px, ${h.y + 3}px) scale(.86)` },
+        { transform: `translate(${h.x}px, ${h.y}px) scale(1)` }
+      ], MOTION.normal);
+    };
+    return h;
+  }
+
+  function driveTruck() {
+    const truck = document.getElementById("driveTruck");
+    const w = document.getElementById("ticket").clientWidth;
+    anim(truck, [
+      { transform: "translateX(-70px)", opacity: 0 },
+      { transform: `translateX(${w * .35}px)`, opacity: 1, offset: .35 },
+      { transform: `translateX(${w * .65}px)`, opacity: 1, offset: .7 },
+      { transform: `translateX(${w + 10}px)`, opacity: 0 }
+    ], 1600, "cubic-bezier(.45,0,.25,1)");
+  }
+
+  // ---------- Guided walkthrough ----------
+  // 正確做法 → 錯誤做法 → 交給玩家；玩家一點棋盤就停止
+  const demoEl = document.getElementById("demo");
+  const demoHand = makeHand(document.getElementById("demoHand"), demoEl);
+  const watchBtn = document.getElementById("watchBtn");
+  const sceneBadge = document.getElementById("sceneBadge");
+  let playing = false, caption = null, keepIdx = -1, runId = 0, scene = null, userTouched = false;
+
+  const wait = (ms, id) => new Promise((res, rej) => setTimeout(() => (id === runId ? res() : rej(CANCEL)), ms));
+  const alive = (id) => { if (id !== runId) throw CANCEL; };
+  const say = (key, tone = "") => { caption = { key, tone }; renderDemo(); };
+
+  function setScene(s) {
+    scene = s;
+    sceneBadge.className = "scene-badge" + (s ? " " + s : "");
+    sceneBadge.innerHTML = s ? `<svg aria-hidden="true" width="14" height="14"><use href="#${s === "good" ? "i-check" : "i-x"}"/></svg><span></span>` : "";
+    if (s) sceneBadge.querySelector("span").textContent = t(s === "good" ? "demoSceneGood" : "demoSceneBad");
+  }
+
+  function updateWatchBtn() {
+    watchBtn.querySelector("span").textContent = t(playing ? "demoStop" : "demoWatch");
+    watchBtn.querySelector("use").setAttribute("href", playing ? "#i-pausef" : "#i-play");
+    watchBtn.classList.toggle("watching", playing);
+  }
+
+  async function demoMerge(from, to, id) {
+    await demoHand.moveTo(boardCell(from)); alive(id);
+    await demoHand.tap(); alive(id);
+    selected = from; renderDemo();
+    await wait(220, id);
+    await demoHand.moveTo(boardCell(to)); alive(id);
+    await demoHand.tap(); alive(id);
+    const lv = cells[from];
+    await flyClone(boardCell(from), boardCell(to), `lv${lv}`); alive(id);
+    cells[to] = lv + 1; cells[from] = null; selected = -1; popIdx = to;
+    renderDemo();
+    const line = document.querySelector(`.order-line[data-lv="${lv + 1}"]`);
+    if (line) anim(line, [{ transform: "scale(1)" }, { transform: "scale(1.06)" }, { transform: "scale(1)" }], MOTION.normal, MOTION.spring);
+  }
+
+  async function runWalkthrough() {
+    const id = ++runId;
+    playing = true; userTouched = true; keepIdx = -1;
+    resetDemo(); updateWatchBtn();
+    try {
+      // 場景一：正確做法
+      setScene("good");
+      say("cap1", "");
+      anim(document.getElementById("ticket"), [
+        { boxShadow: "0 0 0 0 rgba(255,139,26,.9)" }, { boxShadow: "0 0 0 8px rgba(255,139,26,0)" }
+      ], 900);
+      await wait(1900, id);
+      say("cap2", "");
+      await demoMerge(0, 2, id);
+      await wait(700, id);
+      say("cap3", "");
+      await demoMerge(5, 7, id);
+      await wait(600, id);
+      keepIdx = cells.findIndex(c => c === 1);
+      say("cap4", "good");
+      await demoHand.moveTo(boardCell(keepIdx)); alive(id);
+      await wait(1600, id);
+      keepIdx = -1;
+      say("cap5", "good");
+      await demoHand.moveTo(document.getElementById("deliverBtn")); alive(id);
+      await demoHand.tap(); alive(id);
+      await deliver(id);
+      caption = { key: "cap5", tone: "good" }; renderDemo();
+      await wait(2400, id);
+
+      // 場景二：錯誤做法
+      setScene("bad");
+      resetDemo(); say("cap6", "");
+      await wait(900, id);
+      await demoMerge(0, 2, id);
+      await demoMerge(5, 7, id);
+      await wait(500, id);
+      say("cap7", "bad");
+      await wait(1300, id);
+      await demoMerge(2, 7, id);
+      const over = boardCell(7);
+      anim(over, [
+        { transform: "translateX(0)" }, { transform: "translateX(-6px)" }, { transform: "translateX(6px)" },
+        { transform: "translateX(-4px)" }, { transform: "translateX(0)" }
+      ], 420);
+      say("cap8", "bad");
+      await wait(3000, id);
+
+      // 交給玩家
+      finishWalkthrough();
+      msg = t("cap9"); msgTone = "good"; renderDemo();
+    } catch (e) {
+      if (e !== CANCEL) throw e;
+    }
+  }
+
+  function finishWalkthrough() {
+    playing = false; caption = null; keepIdx = -1;
+    demoHand.show(false); setScene(null);
+    resetDemo(); renderDemo(); updateWatchBtn();
+  }
+  function stopWalkthrough() { runId++; finishWalkthrough(); }
+
+  watchBtn.addEventListener("click", () => { if (playing) stopWalkthrough(); else runWalkthrough(); });
+  document.getElementById("board").addEventListener("pointerdown", () => { userTouched = true; });
+
+  // 第一次滑到示範區時自動播放一次（減少動態效果時不自動播放）
+  if ("IntersectionObserver" in window && !reduceMQ.matches) {
+    const demoIO = new IntersectionObserver((entries) => {
+      if (entries.some(e => e.isIntersecting)) {
+        demoIO.disconnect();
+        if (!userTouched) setTimeout(() => { if (!userTouched && !playing) runWalkthrough(); }, 600);
+      }
+    }, { threshold: .6 });
+    demoIO.observe(demoEl);
+  }
+
+  // ---------- Unlock hidden cells animation ----------
+  // 對照步驟 1–4 的循環動畫；離開畫面時暫停，可手動暫停
+  const ub = document.getElementById("ub");
+  const unlockStage = document.getElementById("unlockStage");
+  const unlockHand = makeHand(document.getElementById("unlockHand"), unlockStage);
+  const unlockSteps = [...document.querySelectorAll("#unlockSteps li")];
+  const unlockToggle = document.getElementById("unlockToggle");
+  let uPaused = reduceMQ.matches, uVisible = false, uRun = 0, uResume = null, uStarted = false;
+
+  const U = { GEN: 0, MILK_A: 1, MILK_B: 2, BREAD: 3, COPY: 5, HID_A: 9, HID_B: 10, CORNER: 11 };
+  const uc = (i) => ub.children[i];
+  function ucSet(i, symbol, lvTag) {
+    const c = uc(i);
+    c.querySelectorAll(":scope > svg, .lvtag").forEach(n => n.remove());
+    if (symbol) c.insertAdjacentHTML("afterbegin", `<svg aria-hidden="true"><use href="#${symbol}"/></svg>`);
+    if (lvTag) c.insertAdjacentHTML("beforeend", `<span class="lvtag">${lvTag}</span>`);
+  }
+  function ucLock(i, kind) {
+    const c = uc(i);
+    c.classList.add(kind);
+    c.insertAdjacentHTML("beforeend", `<span class="lk"><svg aria-hidden="true"><use href="#i-lock"/></svg></span>`);
+  }
+  function unlockSetup(final) {
+    ub.innerHTML = Array.from({ length: 12 }, () => `<div class="uc"></div>`).join("");
+    if (final) {
+      ucSet(U.CORNER, "m2", "Lv2"); ucSet(U.BREAD, "i-oven");
+      ucSet(U.MILK_A, "lv1"); ucSet(U.MILK_B, "lv1");
+      return;
+    }
+    ucSet(U.GEN, "m1", "Lv1");
+    ucLock(U.HID_A, "hid"); ucLock(U.HID_B, "hid");
+    ucLock(U.BREAD, "later");
+  }
+  const setStep = (n) => unlockSteps.forEach((li, i) => li.classList.toggle("active", i === n));
+
+  async function uWait(ms, id) {
+    const end = performance.now() + ms;
+    while (true) {
+      if (id !== uRun) throw CANCEL;
+      if (uPaused || !uVisible) { await new Promise(r => { uResume = r; }); continue; }
+      const left = end - performance.now();
+      if (left <= 0) return;
+      await new Promise(r => setTimeout(r, Math.min(left, 120)));
+    }
+  }
+  const uGate = (id) => uWait(0, id);
+
+  async function openLock(i) {
+    const lk = uc(i).querySelector(".lk");
+    if (!lk) return;
+    await anim(lk.querySelector("svg"), [
+      { transform: "translateY(0) rotate(0)", opacity: 1 },
+      { transform: "translateY(-4px) rotate(-12deg)", opacity: 1, offset: .4 },
+      { transform: "translateY(-18px) rotate(-12deg)", opacity: 0 }
+    ], MOTION.slow);
+    await anim(lk, [{ opacity: 1 }, { opacity: 0 }], MOTION.normal, MOTION.exit);
+    lk.remove(); uc(i).classList.remove("hid", "later");
+  }
+  const popIn = (i) => anim(uc(i).firstElementChild, [{ transform: "scale(.4)" }, { transform: "scale(1)" }], MOTION.normal, MOTION.spring);
+
+  async function unlockLoop() {
+    const id = ++uRun;
+    try {
+      while (true) {
+        unlockSetup(false); setStep(-1); unlockHand.show(false);
+        await anim(ub, [{ opacity: 0 }, { opacity: 1 }], MOTION.normal);
+        await uWait(500, id);
+
+        // 1. 點生產箱，產出材料，直到產出第二台相同機器
+        setStep(0);
+        await unlockHand.moveTo(uc(U.GEN)); await uGate(id);
+        for (const target of [U.MILK_A, U.MILK_B]) {
+          await unlockHand.tap(); await uGate(id);
+          ucSet(target, "lv1");
+          const arrived = uc(target).firstElementChild;
+          arrived.style.visibility = "hidden";
+          await flyClone(uc(U.GEN), uc(target), "lv1", 0, false);
+          arrived.style.visibility = "";
+          await uWait(250, id);
+        }
+        await unlockHand.tap(); await uGate(id);
+        ucSet(U.COPY, "m1", "Lv1");
+        await popIn(U.COPY);
+        await uWait(1300, id);
+
+        // 2. 兩台合併成 Lv2，新機器出現在右下角
+        setStep(1);
+        await unlockHand.moveTo(uc(U.COPY)); await unlockHand.tap(); await uGate(id);
+        await unlockHand.moveTo(uc(U.GEN)); await unlockHand.tap(); await uGate(id);
+        await Promise.all([flyClone(uc(U.GEN), uc(U.CORNER), "m1"), flyClone(uc(U.COPY), uc(U.CORNER), "m1", 60)]);
+        ucSet(U.GEN, null); ucSet(U.COPY, null);
+        ucSet(U.CORNER, "m2", "Lv2"); await popIn(U.CORNER);
+        await unlockHand.moveTo(uc(U.CORNER));
+        await uWait(1300, id);
+
+        // 3. 只有 Lv2 機器能解開紅框格子
+        setStep(2);
+        uc(U.CORNER).classList.add("glow");
+        await unlockHand.tap(); await uGate(id);
+        await Promise.all([openLock(U.HID_A), openLock(U.HID_B)]);
+        uc(U.CORNER).classList.remove("glow");
+        await uWait(1300, id);
+
+        // 4. 繼續點擊，解開麵包機台
+        setStep(3);
+        await unlockHand.tap(); await uWait(200, id);
+        await unlockHand.tap(); await uGate(id);
+        await openLock(U.BREAD);
+        ucSet(U.BREAD, "i-oven"); await popIn(U.BREAD);
+        unlockHand.show(false);
+        await uWait(2600, id);
+        await anim(ub, [{ opacity: 1 }, { opacity: 0 }], MOTION.normal, MOTION.exit);
+      }
+    } catch (e) {
+      if (e !== CANCEL) throw e;
+    }
+  }
+
+  function updateUnlockToggle() {
+    unlockToggle.querySelector("span").textContent = t(uPaused ? "animPlay" : "animPause");
+    unlockToggle.querySelector("use").setAttribute("href", uPaused ? "#i-play" : "#i-pausef");
+  }
+  function uWake() { if (uResume) { const r = uResume; uResume = null; r(); } }
+  function uStart() { if (!uStarted) { uStarted = true; unlockLoop(); } }
+
+  unlockToggle.addEventListener("click", () => {
+    uPaused = !uPaused;
+    updateUnlockToggle();
+    if (!uPaused) { uStart(); uWake(); }
+  });
+
+  if (reduceMQ.matches) {
+    unlockSetup(true);                       // 不播放：直接顯示最終狀態
+  } else {
+    unlockSetup(false);
+  }
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((entries) => {
+      uVisible = entries.some(e => e.isIntersecting);
+      if (uVisible && !uPaused) { uStart(); uWake(); }
+    }, { threshold: .35 }).observe(unlockStage);
+  } else {
+    uVisible = true; if (!uPaused) uStart();
+  }
 
   // ---------- Section nav highlight ----------
   const links = [...document.querySelectorAll(".secnav a")];

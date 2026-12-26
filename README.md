@@ -5,7 +5,7 @@
 <h1 align="center">Coin Master 訂單快遞攻略</h1>
 
 <p align="center">
-  讓玩家快速看懂「訂單快遞」玩法的教學網頁 · 大佬群CSL製作
+  讓玩家快速看懂「訂單快遞」玩法的教學網頁 · 大佬群製作
 </p>
 
 ---
@@ -19,7 +19,8 @@
 - **衝刺任務**：右上角橘色車車的任務優先，任務外的訂單不累計進度。
 - **訂單優先順序**：五星 / 四星 / 三星三個層級。
 - **棋盤管理、生產線、隱藏格子解鎖、活動前後、卡關解法**。
-- **多語系**：中文、English、Tiếng Việt、日本語、한국어、ไทย、Bahasa Indonesia、Español、Português。
+- **多語系**：中文、English、Tiếng Việt、日本語、한국어、ไทย、Bahasa Indonesia、Español、Português。語言選擇和其他攻略頁共用（`localStorage` 的 `coin999_lang`）。
+- **回首頁**：頁首最左邊的房子按鈕回到活動時刻表。
 
 ## 使用方式
 

@@ -648,9 +648,53 @@
     .secnav a:hover { border-color: var(--line); }
     .btn-ghost:hover, .anim-toggle:hover { border-color: rgba(255,255,255,.55); }
   }
+
+  /* 開場 Logo */
+  .splash {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle at 50% 45%, #2c4f8f, #101a33 70%);
+    cursor: pointer;
+    animation: splashOut 0.4s ease-in 1s forwards;
+  }
+
+  .splash img {
+    width: min(78vw, 62vh, 460px);
+    height: auto;
+    animation: splashIn 0.45s ease-out both;
+  }
+
+  @keyframes splashIn {
+    from { opacity: 0; transform: scale(0.9); }
+  }
+
+  @keyframes splashOut {
+    to { opacity: 0; visibility: hidden; }
+  }
+
+  /* 減少動態效果：直接出現，1 秒後直接消失。 */
+  @media (prefers-reduced-motion: reduce) {
+    .splash { animation: splashOut 0.01s linear 1s forwards !important; }
+    .splash img { animation: none !important; }
+  }
 </style>
 </head>
 <body>
+  <div class="splash" id="splash" aria-hidden="true"><img src="mark.webp" alt="" width="480" height="480" fetchpriority="high"></div>
+  <script>
+    (() => {
+      const splash = document.getElementById("splash");
+      const remove = () => splash.remove();
+      splash.addEventListener("animationend", (event) => {
+        if (event.target === splash) remove();
+      });
+      splash.addEventListener("click", remove);
+      setTimeout(remove, 1800); // safety net when animations don't run
+    })();
+  </script>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
